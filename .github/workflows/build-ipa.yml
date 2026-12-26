@@ -9,17 +9,17 @@ on:
       runner:
         description: "GitHub-hosted macOS runner label"
         required: false
-        default: "macos-15-intel"
+        default: "macos-26-intel"
         type: choice
         options:
-          - macos-15-intel
           - macos-26-intel
+          - macos-15-intel
           - macos-15
           - macos-latest
 
 jobs:
   build-ipa:
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 25
 
     steps:
@@ -33,7 +33,13 @@ jobs:
           ls -la /System/Library/Fonts/Supplemental/ | grep -i -E "thuluth|naskh|arabic|baghdad|geeza" || true
 
       - name: Install XcodeGen
-        run: HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip" -o "$RUNNER_TEMP/xcodegen.zip"
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          chmod +x "$RUNNER_TEMP/xcodegen/bin/xcodegen"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" --version
 
       - name: Generate 1024x1024 AppIcon with Thuluth Arabic calligraphy
         run: |
