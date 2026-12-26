@@ -5,10 +5,21 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "GitHub-hosted macOS runner label"
+        required: false
+        default: "macos-15-intel"
+        type: choice
+        options:
+          - macos-15-intel
+          - macos-26-intel
+          - macos-15
+          - macos-latest
 
 jobs:
   build-ipa:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 25
 
     steps:
@@ -22,7 +33,7 @@ jobs:
           ls -la /System/Library/Fonts/Supplemental/ | grep -i -E "thuluth|naskh|arabic|baghdad|geeza" || true
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
 
       - name: Generate 1024x1024 AppIcon with Thuluth Arabic calligraphy
         run: |
