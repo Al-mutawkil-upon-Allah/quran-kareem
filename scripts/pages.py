@@ -1,6 +1,6 @@
 """Builds sharp blue Mushaf pages: vector text placed inside the frame at 2x size."""
 import glob, shutil, subprocess, sys
-subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pymupdf"], check=True)
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--only-binary=:all:", "pymupdf==1.28.2"], check=True)
 import pymupdf
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
