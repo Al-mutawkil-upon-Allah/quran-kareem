@@ -2,7 +2,8 @@ import SwiftUI
 
 let navy = Color(red: 11/255, green: 37/255, blue: 69/255)
 let sky = Color(red: 95/255, green: 168/255, blue: 211/255)
-let paper = Color(red: 237/255, green: 247/255, blue: 252/255)
+let paper = Color(red: 231/255, green: 246/255, blue: 253/255)
+let gold = Color(red: 0.80, green: 0.62, blue: 0.10)
 
 @main
 struct QuranKareemApp: App {
@@ -28,11 +29,12 @@ struct Reader: View {
             ScrollView(.horizontal) {
                 LazyHStack(spacing: 0) {
                     ForEach(Array(stride(from: 1, through: 604, by: count)), id: \.self) { start in
-                        HStack(spacing: 2) {
-                            ForEach(start..<(start + count), id: \.self) { p in
+                        HStack(spacing: 8) {
+                            ForEach((start..<(start + count)).reversed(), id: \.self) { p in
                                 PageView(page: p, bookmark: $bookmark) { bars.toggle() }
                             }
                         }
+                        .environment(\.layoutDirection, .leftToRight)
                         .frame(width: geo.size.width, height: geo.size.height)
                     }
                 }
@@ -55,6 +57,8 @@ struct Reader: View {
             }
         }
         .environment(\.layoutDirection, .rightToLeft)
+        .ignoresSafeArea()
+        .statusBarHidden()
         .background(paper.ignoresSafeArea())
         .overlay(alignment: .bottom) { if bars { toolbar } }
         .onChange(of: page) { _, p in if let p { lastPage = p } }
@@ -90,26 +94,17 @@ struct PageView: View {
     let tap: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            // Bar above the page: tap the bookmark to save or remove this page.
-            HStack {
-                Button { bookmark = bookmark == page ? 0 : page } label: {
-                    Image(systemName: bookmark == page ? "bookmark.fill" : "bookmark")
-                        .font(.system(size: 30))
-                        .foregroundStyle(bookmark == page ? Color.red : navy)
-                        .frame(width: 60, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                Spacer()
-                Text("صفحة \(page)").foregroundStyle(navy)
-            }
-            .padding(.horizontal)
-
+        // the bookmark sits on the outer top corner of the page
+        ZStack(alignment: page % 2 == 1 ? .topTrailing : .topLeading) {
+            GeometryReader { geo in
             Group {
                 if let url = Bundle.main.url(forResource: "\(page)", withExtension: "jpg", subdirectory: "pages"),
                    let image = UIImage(contentsOfFile: url.path) {
-                    Image(uiImage: image).resizable().scaledToFit()
+                    // fill as much of the screen as possible, widening the page by 8% at most
+                    let ratio = image.size.width / image.size.height
+                    let width = min(geo.size.width, geo.size.height * ratio * 1.08)
+                    Image(uiImage: image).resizable().interpolation(.high)
+                        .frame(width: width, height: min(geo.size.height, width / ratio))
                 } else {
                     Text("الصفحة \(page) غير موجودة")
                 }
@@ -117,6 +112,17 @@ struct PageView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
             .onTapGesture(perform: tap)
+            }
+
+            Button { bookmark = bookmark == page ? 0 : page } label: {
+                Image(systemName: bookmark == page ? "bookmark.fill" : "bookmark")
+                    .font(.system(size: 34))
+                    .foregroundStyle(gold)
+                    .shadow(color: .black.opacity(0.5), radius: 2)
+                    .frame(width: 56, height: 56)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
     }
 }
